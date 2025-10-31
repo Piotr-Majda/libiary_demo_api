@@ -13,8 +13,8 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-from app.db.session import SessionLocal
-from app.db.seeds import seed_database
+from app.db.session import SessionLocal  # noqa: E402
+from app.db.seeds import seed_database  # noqa: E402
 
 
 def main():
@@ -24,7 +24,7 @@ def main():
     session = SessionLocal()
     try:
         result = seed_database(session)
-        print(f"✓ Seeding completed successfully!")
+        print("✓ Seeding completed successfully!")
         print(f"  - Borrowers: {result['total_borrowers']} total")
         print(f"  - Books: {result['total_books']} total")
     except Exception as e:

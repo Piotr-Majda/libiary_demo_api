@@ -20,7 +20,7 @@ class BookService:
             self.session.commit()
             self.session.refresh(book)
             return BookRead.model_validate(book, from_attributes=True)
-        except IntegrityError as e:
+        except IntegrityError:
             self.session.rollback()
             raise ValueError(f"Series number {book.series_number} already exists")
         

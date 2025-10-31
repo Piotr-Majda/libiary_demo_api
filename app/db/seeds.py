@@ -97,7 +97,7 @@ def seed_database(session: Session) -> dict:
     borrowers = seed_borrowers(session)
     session.flush()  # Ensure borrowers are available for foreign key
 
-    books = seed_books(session, borrowers)
+    seed_books(session, borrowers)
     session.commit()
 
     new_borrowers = session.query(Borrower).count() - existing_borrower_count
