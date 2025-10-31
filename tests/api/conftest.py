@@ -4,7 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.db.schema import Base
+from app.db.schema import Base, Borrower
 from app.db.session import get_db
 from app.main import app
 
@@ -68,6 +68,28 @@ def create_books(client, request, engine):
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
 
+@pytest.fixture(scope="function")
+def create_borrowers(db, request):
+    parameters = request.param
+    if isinstance(parameters, dict):
+        parameters = [parameters]
+    borrowers = []
+    for parameter in parameters:
+        borrower = Borrower(name=parameter["name"])
+        db.add(borrower)
+        borrowers.append(borrower)
+    db.commit()  # Commit before yielding so borrowers exist in DB
+    for borrower in borrowers:
+        db.refresh(borrower)  # Refresh to get the ID from DB
+    yield borrowers
+    # Cleanup: delete borrowers (books will be cleaned by create_books fixture)
+    try:
+        for borrower in borrowers:
+            if borrower.id:  # Only delete if borrower was persisted
+                db.delete(borrower)
+        db.commit()
+    except Exception:
+        db.rollback()  # Gracefully handle cleanup failures
 
 @pytest.fixture(scope="function")
 def clean_db(engine):

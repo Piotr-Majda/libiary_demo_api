@@ -84,15 +84,19 @@ def test_get_not_found_book(client, clean_db):
 @pytest.mark.parametrize("create_books", [
     books[0],
 ], indirect=True)
-def test_borrow_book(client, create_books):
+@pytest.mark.parametrize("create_borrowers", [
+    {"name": "Test Borrower"},
+], indirect=True)
+def test_borrow_book(client, create_books, create_borrowers):
+    borrower_id = create_borrowers[0].id  # Use actual borrower ID from fixture
     response = client.patch(
         f"/api/v1/books/{create_books[0]['series_number']}",
-        json={"borrower_id": 1},
+        json={"borrower_id": borrower_id},
     )
     assert response.status_code == 200
     assert response.json()["status"] == "check out"
     assert response.json()["date_borrowed"] is not None
-    assert response.json()["borrower_id"] == 1
+    assert response.json()["borrower_id"] == borrower_id
 
 
 @pytest.mark.parametrize("create_books", [
